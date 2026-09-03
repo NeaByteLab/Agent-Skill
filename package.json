@@ -1,0 +1,74 @@
+{
+  "name": "@neabyte/agent-skill",
+  "description": "Personal agent skill specification with a built-in reference parser",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "unbuild --minify",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "rm -rf dist && npm run build"
+  },
+  "keywords": [
+    "agent-skill",
+    "agent-skill-spec",
+    "agent-skills",
+    "agent-tooling",
+    "ai-agents",
+    "frontmatter-free",
+    "guidelines",
+    "implementation-section",
+    "kebab-case-attributes",
+    "llm-tools",
+    "markdown-parser",
+    "opinionated-spec",
+    "parser",
+    "personal-spec",
+    "purpose-section",
+    "skill-authoring",
+    "skill-loader",
+    "skill-md",
+    "skill-parser",
+    "skill-spec"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@typescript/typescript6": "^6.0.2",
+    "typescript": "^5.9.0",
+    "unbuild": "^3.6.1"
+  },
+  "author": {
+    "name": "NeaByteLab",
+    "email": "me@neabyte.com",
+    "url": "https://github.com/NeaByteLab"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NeaByteLab/Agent-Skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NeaByteLab/Agent-Skill/issues"
+  },
+  "homepage": "https://github.com/NeaByteLab/Agent-Skill#readme",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
