@@ -177,3 +177,36 @@ Deno.test('windows CRLF line endings between all structural tags work', () => {
   const item = Fixtures.first(Skill.parse(source))
   Assert.assertStrictEquals(item.purpose.body, 'p')
 })
+
+Deno.test('whitespace before closing angle in opening and closing tags is tolerated', () => {
+  const source =
+    '<skill ><purpose\n>p</purpose ><guidelines\t>g</guidelines\t><implementation >i</implementation ></skill\n>'
+  const item = Fixtures.first(Skill.parse(source))
+  Assert.assertStrictEquals(item.purpose.body, 'p')
+  Assert.assertStrictEquals(item.guidelines.body, 'g')
+  Assert.assertStrictEquals(item.implementation.body, 'i')
+})
+
+Deno.test('newlines and spaces around attributes and closing tags are tolerated', () => {
+  const source =
+    '<skill\n name = "x"\n version = "1" ><purpose\n hint = "h" >\np\n</purpose\n><guidelines>g</guidelines ><implementation>i</implementation\n></skill>'
+  const item = Fixtures.first(Skill.parse(source))
+  Assert.assertStrictEquals(item.skill['name'], 'x')
+  Assert.assertStrictEquals(item.skill['version'], '1')
+  Assert.assertStrictEquals(item.purpose['hint'], 'h')
+  Assert.assertStrictEquals(item.purpose.body, 'p')
+})
+
+Deno.test('CRLF whitespace inside tags is tolerated', () => {
+  const source =
+    '<skill>\r\n<purpose>p</purpose\r\n><guidelines\r\n>g</guidelines\r\n><implementation>i</implementation\r\n></skill\r\n>'
+  const item = Fixtures.first(Skill.parse(source))
+  Assert.assertStrictEquals(item.purpose.body, 'p')
+  Assert.assertStrictEquals(item.guidelines.body, 'g')
+})
+
+Deno.test('whitespace immediately after closing slash remains rejected as improper tag', () => {
+  const source =
+    '<skill><purpose>p</purpose><guidelines>g</guidelines><implementation>i</implementation></ skill>'
+  Assert.assertThrows(() => Skill.parse(source), SyntaxError, 'unclosed <skill> element')
+})
