@@ -2,7 +2,7 @@
 
 # Agent Skill
 
-Personal agent skill specification with a built-in reference parser
+A personal agent skill specification with a built-in reference parser.
 
 [![Deno](https://img.shields.io/badge/deno-compatible-ffcb00?logo=deno&logoColor=000000)](https://deno.com) [![Node](https://img.shields.io/badge/node-%3E%3D24-6DA55F?logo=node.js&logoColor=white)](https://nodejs.org) [![Bun](https://img.shields.io/badge/bun-compatible-f9f1e1?logo=bun&logoColor=000000)](https://bun.sh) [![Browser](https://img.shields.io/badge/browser-compatible-4285F4?logo=googlechrome&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
@@ -10,7 +10,7 @@ Personal agent skill specification with a built-in reference parser
 
 ## What is Agent Skill?
 
-Agent Skill is a personal, opinionated variant of the [Agent Skills specification](https://agentskills.io/specification). The upstream format requires YAML frontmatter for metadata; this variant deliberately omits frontmatter entirely. All metadata and instructions live inside a single XML-mixed `<skill>` element in the Markdown body. This package parses `SKILL.md` documents into strongly-typed skill objects with metadata, purpose, guidelines, and implementation sections.
+Agent Skill is a personal, opinionated variant of the [Agent Skills specification](https://agentskills.io/specification), where the upstream format requires YAML frontmatter for metadata. This variant deliberately omits frontmatter entirely and keeps all metadata and instructions inside a single XML-mixed `<skill>` element in the Markdown body, while this package parses `SKILL.md` documents into strongly typed skill objects with metadata, purpose, guidelines, and implementation sections.
 
 ## Installation
 
@@ -38,8 +38,8 @@ Or via [esm.sh](https://esm.sh):
 
 ## Usage
 
-> [!WARNING]
-> This is a pure text-to-data API with no filesystem I/O, designed to run in any environment including browsers, CLI, and terminal applications. Reading `SKILL.md` files from disk is left to the consumer.
+> [!NOTE]
+> This is a pure text-to-data API with no filesystem I/O that is designed to run in any environment, including browsers, CLIs, and terminal applications, and reading `SKILL.md` files from disk remains the responsibility of the consumer. The reference parser enforces structure only, because root attribute constraints, body content rules, and word-count guidance in `SPECIFICATION.md` are authoring requirements that `Skill.parse` does not validate.
 
 ```ts
 import Skill, { type SkillResult } from '@neabyte/agent-skill'
@@ -108,7 +108,7 @@ const result = Skill.parse(source)
 
 ### Custom root attributes
 
-Any attribute on the `<skill>` root tag is preserved as-is. Kebab-case is kept intact.
+Any attribute on the `<skill>` root tag is preserved as-is, and kebab-case names remain intact.
 
 ```ts
 const source = `
@@ -126,7 +126,7 @@ console.log(parsed.skill)
 
 ### Error handling
 
-The parser throws on structural problems so callers know exactly where the issue is.
+The reference parser throws `TypeError` when `source` is not a string and `SyntaxError` on structural problems so that callers know exactly where the issue is.
 
 ```ts
 try {
@@ -155,13 +155,13 @@ See [`SPECIFICATION.md`](./SPECIFICATION.md) for the full specification and [`AG
 > [!NOTE]
 > **Prerequisites:** [Deno](https://deno.com/) for all development tasks.
 
-**Check** - format, lint, and typecheck source:
+**Check** - format, lint, and typecheck the source code:
 
 ```bash
 deno task check
 ```
 
-**Unit tests** - run all tests:
+**Unit tests** - run the full test suite:
 
 ```bash
 deno task test
