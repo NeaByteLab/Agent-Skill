@@ -1,10 +1,10 @@
 # Agent Skill Specification
 
-A personal, opinionated variant of the [Agent Skills specification](https://agentskills.io/specification). The upstream format requires YAML frontmatter for metadata. **This variant deliberately omits frontmatter entirely**, and all metadata and instructions live inside a single XML-mixed `<skill>` element in the Markdown body.
+Agent Skill is a personal, opinionated variant of the [Agent Skills specification](https://agentskills.io/specification), where the upstream format requires YAML frontmatter for metadata. **This variant deliberately omits frontmatter entirely** and keeps all metadata and instructions inside a single XML-mixed `<skill>` element in the Markdown body.
 
 ## Directory Structure
 
-A skill is a directory whose name matches the root tag's `name` attribute and contains, at minimum, a `SKILL.md` file:
+A skill is a directory whose name matches the root tag's `name` attribute and that contains a `SKILL.md` file at minimum:
 
 ```
 skill-name/
@@ -16,11 +16,13 @@ skill-name/
 
 ## `SKILL.md` Format
 
-The first non-empty line of the file is the opening `<skill ...>` tag. Nothing sits outside `<skill>` … `</skill>`.
+The first non-empty line of the file must be an opening `<skill ...>` tag, and in the canonical directory layout a `SKILL.md` file contains one skill wrapped in a single `<skill>` element with nothing outside it except optional whitespace.
+
+A parser may also accept multiple top-level `<skill>` elements in one source string or file, such as a combined file containing several skills, and each top-level element is parsed as an independent skill with results returned in source order. Any non-whitespace text outside the top-level elements is invalid and causes parsing to fail.
 
 ### Root Element
 
-The entire document is wrapped in a single `<skill>` element. Metadata that upstream places in frontmatter is expressed here as XML attributes on the root tag.
+Each skill is wrapped in a `<skill>` element, and metadata that upstream places in frontmatter is expressed here as XML attributes on the root tag.
 
 ```xml
 <skill name="skill-name">
@@ -40,9 +42,11 @@ The entire document is wrapped in a single `<skill>` element. Metadata that upst
 
 Additional custom attributes are allowed for tooling-specific metadata. Use kebab-case and prefer short names.
 
+The attribute constraints above describe valid authoring values, but the reference parser captures attributes as raw strings and does not enforce `name` syntax, `name` length, `self-invoked` boolean values, or `compatibility` length.
+
 ### Section Tags
 
-Three section tags are required, in this exact order:
+Three section tags are required and must appear in this exact order:
 
 | Tag                | Purpose                                                                |
 | ------------------ | ---------------------------------------------------------------------- |
@@ -52,15 +56,17 @@ Three section tags are required, in this exact order:
 
 ### Body Content Rules
 
-1. Use only the section tags above, in the order above.
+1. Use only the three section tags listed above and keep them in that exact order.
 2. Write Markdown directly inside tags. Do **not** wrap section content in code fences.
-3. Insert a blank line after every opening tag and before every closing tag.
-4. Do not add an `##` heading that repeats the tag name (e.g. no `## Purpose` inside `<purpose>`).
-5. Use `###` subheadings for nested organization within a section.
+3. Insert a blank line after every opening tag and another blank line before every closing tag.
+4. Do not add an `##` heading that repeats the tag name, such as `## Purpose` inside `<purpose>`.
+5. Use `###` subheadings to organize nested content within a section.
+
+The body content rules above are authoring requirements, because the reference parser checks only the required structural tags and their order while treating section content as opaque Markdown text. It does not reject fenced code blocks, repeated headings, extra markup, or missing blank lines after opening tags or before closing tags.
 
 ### Word Count Guidance
 
-Recommended budgets keep the `<purpose>` body and every `hint` attribute scannable rather than prose. These are authoring recommendations; the reference parser does not enforce them.
+Recommended word budgets keep the `<purpose>` body and every `hint` attribute concise and scannable rather than turning them into long prose. These budgets are authoring recommendations only, and the reference parser does not enforce them.
 
 | Location                       | Recommended minimum | Recommended maximum |
 | ------------------------------ | ------------------- | ------------------- |
@@ -69,7 +75,7 @@ Recommended budgets keep the `<purpose>` body and every `hint` attribute scannab
 
 The `<purpose>` body should be a single declarative sentence describing the skill's overall use end-to-end. It replaces the upstream `description` frontmatter field.
 
-`hint` is optional structurally and recommended on all three required tags.
+Structurally, `hint` is optional, but it is recommended on all three required tags.
 
 **Examples** (word counts shown):
 
@@ -112,26 +118,36 @@ The `<purpose>` body should be a single declarative sentence describing the skil
 </skill>
 ```
 
+## Parser Behavior
+
+The reference parser is a structural text-to-data parser rather than a full XML or schema validator, so its checks cover the shape of a skill document instead of every authoring rule.
+
+- It enforces one or more top-level `<skill>` elements, the required `<purpose>`, `<guidelines>`, and `<implementation>` sections in exact order, and rejects nested `<skill>` elements.
+- Opening and closing tags accept optional XML whitespace before `>`, including spaces, tabs, newlines, and CRLF.
+- Attributes with quoted values are captured as raw strings, unquoted attribute values are ignored, and neither attribute nor body values are entity-decoded.
+- Each section body preserves its inner content verbatim, except that it trims one leading and one trailing newline pattern when present, including any spaces or tabs on the outer side of that newline.
+- Root attribute semantics, body content rules, directory naming, file references, line limits, and word-count guidance are authoring requirements that the reference parser does not enforce.
+
 ## Progressive Disclosure
 
 Discovery loads content in layers:
 
-1. **Root attributes + `<purpose>`** - identify the skill and describe when to activate it.
-2. **Full `SKILL.md` body** - loaded when the skill activates.
-3. **Resources** - files under `assets/`, `references/`, `scripts/` load only when required.
+1. **Root attributes and `<purpose>`** identify the skill and describe when to activate it.
+2. **The full `SKILL.md` body** loads when the skill activates.
+3. **Resources** under `assets/`, `references/`, and `scripts/` load only when they are required.
 
-Keep `SKILL.md` under 500 lines. Move detailed material to `references/`.
+Keep `SKILL.md` under 500 lines, and move detailed material into `references/`.
 
 ## File References
 
-Use relative paths from the skill root, one level deep:
+Use relative paths from the skill root and keep them one level deep:
 
 ```
 See [the reference guide](references/REFERENCE.md) for details.
 Run scripts/extract.py to process input.
 ```
 
-## Differences From The Upstream `agentskills.io` Specification
+## Differences From the Upstream `agentskills.io` Specification
 
 | Aspect                | Upstream                                         | Personal Variant                                                              |
 | --------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
